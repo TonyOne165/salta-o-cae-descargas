@@ -1,0 +1,16 @@
+{
+  "formato": 1,
+  "titulo": "Prueba · Capítulo V: El Umbral de los Mundos",
+  "fecha": "2026-12-19T06:40:25.070Z",
+  "bytes": 8396044,
+  "archivo": "datos/prueba.bin",
+  "kdf": {
+    "sal": "tsMsBDHnSRXWXs3GHQVLfQ==",
+    "vueltas": 600000
+  },
+  "iv": "egxmFkPmAqsQ7T0i",
+  "notas": {
+    "iv": "S/RP/uSmKD5PMVoM",
+    "ct": "IWSF4hkqTVdg9EjA5f2x3el/nd011fwP0ToCV+GigXfmrWQuFHzgbPkYjATglZjSWaI8lcu1RzfaByRLwZDucMBXmoN/xWoHkpCpY4JZG9gWbwkr9BTYn+LXkIiFbiVeCVhfRxs1DpV6W5aryKh41PdZQK2CE7FSUC4+JIxDnNm+c4ocicPzhR9Rgh1Y9fZSDyZo1SACeVtb47GYcwUGuyt+2nPTMKXK8C9gwTs3KUEgqOJ1CdgVyDJM7SJRY3iostXehH0Zc7It/rpyB6q+iYlJAhLFDeNdY2mRAC9ld43ZZuH3Xg4XodgAF6ceT4tW6yQqB4chmwdXHxxgacLbBk20X9Pwr0W59s3Wdsd9icw="
+  }
+}

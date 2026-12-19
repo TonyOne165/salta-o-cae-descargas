@@ -1,0 +1,4 @@
+# Solo se publican la página, el APK cifrado y version.json.
+herramientas/
+publicar.sh
+*.apk

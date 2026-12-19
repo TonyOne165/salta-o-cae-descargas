@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¡Salta o Cae! — versión de prueba</title>
+<meta name="description" content="Descarga la última versión de prueba de ¡Salta o Cae! para Android.">
+<meta name="theme-color" content="#0a0810">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='13' fill='%23FFC21A' stroke='%23704000' stroke-width='2'/%3E%3Ccircle cx='12' cy='15' r='2.4' fill='%231B0A24'/%3E%3Ccircle cx='20' cy='15' r='2.4' fill='%231B0A24'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --sun: #ffc21a;
+    --sun-dark: #8f5200;
+    --ink: #1b0a24;
+    --paper: #fff6dc;
+    --void: #0a0810;
+    --ember: #ff3b4f;
+    --mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    --round: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--void); scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--paper);
+    font-family: var(--round);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  #world {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    display: block; z-index: -1;
+  }
+
+  /* ───────── Arriba ───────── */
+  .hero {
+    min-height: 100svh;
+    display: grid; place-items: center; text-align: center;
+    padding: 6vh 20px 10vh;
+    position: relative;
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 12px; letter-spacing: .3em;
+    color: var(--ink); background: rgba(255,255,255,.75);
+    padding: 4px 10px; border-radius: 3px;
+    display: inline-block; margin-bottom: 18px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--round);
+    font-weight: 900;
+    font-size: clamp(54px, 15vw, 132px);
+    line-height: .88;
+    letter-spacing: -.02em;
+    color: var(--sun);
+    -webkit-text-stroke: 3px var(--ink);
+    paint-order: stroke fill;
+    text-shadow:
+      0 4px 0 var(--sun-dark), 0 8px 0 var(--sun-dark), 0 12px 0 var(--ink),
+      0 22px 30px rgba(10, 30, 80, .35);
+  }
+  h1 .o {
+    display: inline-block;
+    color: #fff;
+    font-size: .55em;
+    transform: rotate(-8deg) translateY(-.15em);
+    text-shadow: 0 4px 0 #8a8fa8, 0 8px 0 var(--ink);
+  }
+  h1 .cae { display: inline-block; animation: wobble 4.5s ease-in-out infinite; transform-origin: 50% 0; }
+  @keyframes wobble {
+    0%, 82%, 100% { transform: rotate(0) translateY(0); }
+    86% { transform: rotate(5deg) translateY(6px); }
+    90% { transform: rotate(-3deg) translateY(2px); }
+    94% { transform: rotate(1deg) translateY(0); }
+  }
+  .tagline {
+    margin: 34px auto 0; max-width: 30ch;
+    font-size: clamp(17px, 4.4vw, 21px);
+    color: #0c2450; font-weight: 700;
+    text-shadow: 0 1px 0 rgba(255,255,255,.6);
+  }
+  .scroll-hint {
+    position: absolute; bottom: 4vh; left: 50%; transform: translateX(-50%);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .25em;
+    color: #0c2450; text-decoration: none;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  .scroll-hint::after {
+    content: ""; width: 12px; height: 12px;
+    border-right: 3px solid currentColor; border-bottom: 3px solid currentColor;
+    transform: rotate(45deg);
+  }
+  @keyframes bob { 50% { transform: translate(-50%, 8px); } }
+
+  /* ───────── La caída ───────── */
+  .fall {
+    min-height: 120svh;
+    display: flex; flex-direction: column; justify-content: space-around;
+    padding: 10vh 24px;
+  }
+  .line {
+    max-width: 560px; margin: 0 auto;
+    font-family: var(--mono);
+    font-size: clamp(16px, 4.2vw, 20px);
+    text-align: center;
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  .line.seen { opacity: 1; transform: none; }
+  .line em { font-style: normal; color: var(--ember); }
+  .line.dim { color: #8c8597; font-size: clamp(14px, 3.6vw, 16px); }
+
+  /* ───────── Abajo: la descarga ───────── */
+  .down {
+    min-height: 100svh;
+    display: grid; place-items: center;
+    padding: 8vh 20px 6vh;
+  }
+  .card { width: min(100%, 520px); text-align: center; }
+  .card h2 {
+    margin: 0 0 6px;
+    font-family: var(--mono); font-weight: 700;
+    font-size: clamp(13px, 3.4vw, 15px); letter-spacing: .35em;
+    color: #9b93a8;
+  }
+  .version {
+    font-family: var(--mono);
+    font-size: clamp(26px, 8vw, 40px); font-weight: 700;
+    margin: 0 0 4px; color: var(--paper);
+  }
+  .meta { font-family: var(--mono); font-size: 13px; color: #8c8597; margin: 0 0 34px; min-height: 1.5em; }
+
+  .drop {
+    --press: 0px;
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+    width: min(100%, 340px);
+    padding: 22px 26px;
+    font-family: var(--round); font-weight: 900;
+    font-size: clamp(22px, 6.4vw, 28px); letter-spacing: .04em;
+    color: var(--ink); text-decoration: none;
+    background: linear-gradient(#ffe693, var(--sun) 55%, #e8a232);
+    border: 3px solid var(--ink); border-radius: 18px;
+    box-shadow: 0 calc(10px - var(--press)) 0 var(--ink), 0 0 0 0 rgba(255,194,26,.5), 0 18px 50px rgba(255,194,26,.25);
+    transform: translateY(var(--press));
+    transition: transform .08s, box-shadow .08s;
+    animation: glow 2.8s ease-in-out infinite;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .drop:hover { --press: 3px; }
+  .drop:active, .drop.falling { --press: 10px; }
+  .drop:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+  .drop svg { width: 30px; height: 30px; flex: none; }
+  @keyframes glow {
+    50% { box-shadow: 0 calc(10px - var(--press)) 0 var(--ink), 0 0 0 14px rgba(255,194,26,0), 0 18px 70px rgba(255,194,26,.4); }
+  }
+  .drop.falling svg { animation: plunge .7s cubic-bezier(.5,0,.9,.4) forwards; }
+  @keyframes plunge { to { transform: translateY(60px) rotate(25deg); opacity: 0; } }
+
+  .gate { display: grid; gap: 10px; margin: 0 auto 26px; width: min(100%, 340px); text-align: left; }
+  .gate label[for] { font-family: var(--mono); font-size: 12px; letter-spacing: .3em; color: #9b93a8; }
+  .gate input#code {
+    font-family: var(--mono); font-size: 22px; letter-spacing: .18em; text-align: center;
+    color: var(--paper); background: rgba(18,14,26,.92);
+    border: 2px solid #3a3346; border-radius: 12px; padding: 14px 12px; width: 100%;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .gate input#code:focus { border-color: var(--sun); box-shadow: 0 0 0 4px rgba(255,194,26,.15); }
+  .gate.wrong input#code { border-color: var(--ember); animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .remember { font-size: 14px; color: #9b93a8; display: flex; gap: 8px; align-items: center; }
+  .drop { cursor: pointer; }
+  .drop[disabled] { cursor: progress; filter: saturate(.6); }
+  .bar { width: min(100%, 340px); height: 8px; margin: 22px auto 0; border-radius: 4px; background: #241e2e; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--sun); transition: width .2s; }
+  .status { font-family: var(--mono); font-size: 13px; color: #c8c0d4; min-height: 1.5em; margin: 22px 0 0; }
+
+  .how {
+    margin: 46px 0 0; padding: 0; list-style: none; counter-reset: step;
+    text-align: left;
+    display: grid; gap: 12px;
+  }
+  .how li {
+    counter-increment: step;
+    display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start;
+    font-size: 15px; color: #d8d1e2;
+    background: rgba(18,14,26,.92);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .how li::before {
+    content: counter(step);
+    font-family: var(--mono); font-weight: 700;
+    width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--sun); color: var(--ink);
+  }
+  .how strong { color: var(--paper); }
+
+  details.notes {
+    margin-top: 22px; text-align: left;
+    border-top: 1px dashed rgba(255,255,255,.15); padding-top: 14px;
+  }
+  details.notes summary {
+    cursor: pointer; font-family: var(--mono); font-size: 13px; letter-spacing: .15em; color: #9b93a8;
+  }
+  #notes { white-space: pre-wrap; font-size: 14px; color: #c8c0d4; margin: 10px 0 0; }
+
+  footer {
+    text-align: center; padding: 40px 20px 60px;
+    font-family: var(--mono); font-size: 12px; color: #4f4858;
+  }
+  footer .flicker { animation: flicker 7s steps(1) infinite; }
+  @keyframes flicker { 0%, 93%, 100% { opacity: 1; } 94%, 96% { opacity: .1; } 95% { opacity: .7; } }
+
+  .glitch { position: relative; display: inline-block; }
+  .glitch.on::before, .glitch.on::after { content: attr(data-text); position: absolute; inset: 0; }
+  .glitch.on::before { color: #0ff; transform: translate(-2px, 1px); clip-path: inset(10% 0 55% 0); mix-blend-mode: screen; }
+  .glitch.on::after  { color: var(--ember); transform: translate(2px, -1px); clip-path: inset(60% 0 8% 0); mix-blend-mode: screen; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .line { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header class="hero">
+  <div>
+    <span class="kicker">VERSIÓN DE PRUEBA · ANDROID</span>
+    <h1>¡SALTA<br><span class="o">o</span> <span class="cae">CAE!</span></h1>
+    <p class="tagline">Un toque para saltar.<br>Nadie te dijo qué pasa si no lo haces.</p>
+  </div>
+  <a class="scroll-hint" href="#abajo">BAJA</a>
+</header>
+
+<main>
+  <section class="fall" aria-label="La caída">
+    <p class="line">Todos saltan.</p>
+    <p class="line">Todos quieren llegar arriba del todo.</p>
+    <p class="line">Pero lo que cae... <em>no desaparece.</em></p>
+    <p class="line dim">Llega a alguna parte.</p>
+    <p class="line dim">Y allí abajo, alguien lleva mucho tiempo esperando.</p>
+  </section>
+
+  <section class="down" id="abajo">
+    <div class="card">
+      <h2>LO ÚLTIMO QUE HA CAÍDO</h2>
+      <p class="version" id="version">Versión de prueba</p>
+      <p class="meta" id="meta">&nbsp;</p>
+
+      <form class="gate" id="gate" autocomplete="off">
+        <label for="code">CÓDIGO DE ACCESO</label>
+        <input id="code" name="code" type="password" inputmode="text" autocapitalize="characters"
+               spellcheck="false" placeholder="••••-••••-••••" required>
+        <label class="remember"><input type="checkbox" id="remember"> Recordar en este teléfono</label>
+      </form>
+
+      <button class="drop" id="drop" type="submit" form="gate">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="17" r="12.5" fill="#fff" stroke="#1b0a24" stroke-width="2.5"/>
+          <circle cx="12" cy="15" r="2.3" fill="#1b0a24"/>
+          <circle cx="20" cy="15" r="2.3" fill="#1b0a24"/>
+          <path d="M12 21.5q4 3 8 0" fill="none" stroke="#1b0a24" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="glitch" data-text="DÉJATE CAER" id="dropText">DÉJATE CAER</span>
+      </button>
+      <div class="bar" id="bar" hidden><span id="barFill"></span></div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <ol class="how">
+        <li><span>Abre el archivo descargado. Si Android lo pide, <strong>permite instalar desde esta fuente</strong> (solo la primera vez).</span></li>
+        <li><span>Si ya tienes el juego, pulsa <strong>Actualizar</strong>. No lo desinstales: así <strong>conservas tu partida</strong>.</span></li>
+        <li><span>Gira el teléfono cuando te lo pida. Sube el volumen. Apaga la luz.</span></li>
+      </ol>
+
+      <details class="notes">
+        <summary>QUÉ TRAE ESTA VERSIÓN</summary>
+        <p id="notes">Se ven al escribir el código.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="flicker">Sigue saltando.</span> &nbsp;·&nbsp; Hecho a mano, píxel a píxel.
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ───────── El mundo de fondo: del cielo al vacío según se baja ─────────
+  const canvas = document.getElementById('world');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener('resize', resize, { passive: true });
+  resize();
+
+  // Aleatorio con semilla: el mismo mundo cada vez.
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+  const PLAT_COLORS = ['#7ee05a', '#ff7fa0', '#5ad2ff', '#ffd23f', '#b48cff'];
+  const platforms = Array.from({ length: 14 }, (_, i) => ({
+    x: rnd(), y: i / 14, w: 60 + rnd() * 50, c: PLAT_COLORS[i % PLAT_COLORS.length], drift: (rnd() - .5) * .02
+  }));
+  const motes = Array.from({ length: 70 }, () => ({ x: rnd(), y: rnd(), s: .5 + rnd() * 1.8, v: .2 + rnd() * .8 }));
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp01 = (t) => Math.max(0, Math.min(1, t));
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`; };
+  const grey = (h, t) => { const [r, g, b] = hex(h); const l = .3 * r + .59 * g + .11 * b; return `rgb(${[r, g, b].map((v) => Math.round(lerp(v, l * .5, t))).join(',')})`; };
+  const roundRect = (x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
+
+  let depth = 0; // 0 = arriba, 1 = abajo del todo
+  function readDepth() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    depth = max > 0 ? clamp01(scrollY / max) : 0;
+  }
+  addEventListener('scroll', readDepth, { passive: true });
+  readDepth();
+
+  // El saltarín: rebota mientras estás arriba; al bajar, cae y pierde el color.
+  function drawJumper(x, y, squash, fear) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1 + squash * .25, 1 - squash * .25);
+    const r = 20;
+    const g = ctx.createLinearGradient(0, -r, 0, r);
+    g.addColorStop(0, mix('#ffeb7a', '#8a8378', fear));
+    g.addColorStop(1, mix('#ffae00', '#4a4540', fear));
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#1b0a24'; ctx.stroke();
+    ctx.fillStyle = '#1b0a24';
+    const eye = 3 + fear * 1.5;
+    ctx.beginPath(); ctx.ellipse(-7, -3, eye * .8, eye, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(7, -3, eye * .8, eye, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-6, -5, 1.2, 0, Math.PI * 2); ctx.arc(8, -5, 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1b0a24'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (fear < .5) ctx.arc(0, 4, 6, .15 * Math.PI, .85 * Math.PI);
+    else ctx.ellipse(0, 9, 3, 4 * fear, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    if (fear < .3) {
+      ctx.fillStyle = 'rgba(255,127,160,.6)';
+      ctx.beginPath(); ctx.ellipse(-12, 5, 4, 2.4, 0, 0, Math.PI * 2); ctx.ellipse(12, 5, 4, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  let eyesAt = 6 + rnd() * 5; // cuándo se asoma lo de abajo
+  function frame(ms) {
+    const t = ms / 1000;
+    const d = depth;
+    const fallT = clamp01((d - .08) / .5);   // cuánto ha caído
+    const dark = clamp01((d - .25) / .6);    // cuánta oscuridad
+
+    // Cielo → crepúsculo → vacío
+    const top = d < .35 ? mix('#8fd6ff', '#6a5a8c', d / .35) : mix('#6a5a8c', '#0a0810', clamp01((d - .35) / .45));
+    const bot = d < .35 ? mix('#2c74dd', '#2a1d3a', d / .35) : mix('#2a1d3a', '#050308', clamp01((d - .35) / .45));
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, top); sky.addColorStop(1, bot);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // Sol que se apaga
+    if (dark < 1) {
+      ctx.globalAlpha = 1 - dark;
+      const sx = W * .82, sy = H * .16 - d * H * .6;
+      const halo = ctx.createRadialGradient(sx, sy, 10, sx, sy, 110);
+      halo.addColorStop(0, 'rgba(255,240,180,.9)'); halo.addColorStop(1, 'rgba(255,240,180,0)');
+      ctx.fillStyle = halo; ctx.fillRect(sx - 110, sy - 110, 220, 220);
+      ctx.globalAlpha = 1;
+    }
+
+    // Plataformas que suben al caer (paralaje) y pierden el color
+    const scrollPx = d * H * 3.2;
+    for (const p of platforms) {
+      const y = ((p.y * H * 1.6 - scrollPx * .9) % (H * 1.6) + H * 1.6) % (H * 1.6) - H * .3;
+      const x = (((p.x + Math.sin(t * .3 + p.y * 9) * p.drift) % 1) + 1) % 1 * W;
+      const a = 1 - dark * .85;
+      if (a <= .02) continue;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = grey(p.c, dark);
+      roundRect(x - p.w / 2, y, p.w, 12, 6); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - p.w / 2 + 4, y + 8, p.w - 8, 4);
+    }
+    ctx.globalAlpha = 1;
+
+    // Polvo: arriba sube, abajo cae
+    for (const m of motes) {
+      const dir = d < .3 ? -1 : 1;
+      if (!reduced) m.y = (m.y + dir * m.v * .0009 + 1) % 1;
+      ctx.fillStyle = d < .3 ? 'rgba(255,255,255,.55)' : `rgba(200,190,215,${.15 + dark * .35})`;
+      ctx.fillRect(m.x * W, m.y * H, m.s, m.s * (1 + dark * 2));
+    }
+
+    // El saltarín
+    const jx = W / 2, groundY = H * .78;
+    if (fallT <= 0) {
+      const ph = reduced ? .5 : (t * 1.15) % 1;
+      const hop = Math.sin(ph * Math.PI);
+      const squash = ph < .08 ? (1 - ph / .08) : ph > .92 ? (ph - .92) / .08 : 0;
+      ctx.fillStyle = '#7ee05a'; roundRect(jx - 46, groundY + 20, 92, 14, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(jx - 42, groundY + 30, 84, 4);
+      drawJumper(jx, groundY - hop * 110, squash, 0);
+    } else if (fallT < 1) {
+      const y = lerp(groundY, H * 1.2, fallT * fallT);
+      ctx.save(); ctx.translate(jx, y); ctx.rotate(fallT * 2.4); ctx.translate(-jx, -y);
+      drawJumper(jx, y, 0, fallT);
+      ctx.restore();
+    }
+
+    // Abajo del todo: algo mira. Muy de vez en cuando, muy poco.
+    if (dark > .9 && !reduced) {
+      if (t > eyesAt + .45) eyesAt = t + 7 + rnd() * 9;
+      if (t > eyesAt) {
+        const k = Math.sin(((t - eyesAt) / .45) * Math.PI);
+        const ex = W * .5, ey = H * .3;
+        ctx.globalAlpha = .45 * k;
+        ctx.fillStyle = '#ff3b4f';
+        ctx.shadowColor = '#ff3b4f'; ctx.shadowBlur = 18;
+        ctx.beginPath(); ctx.ellipse(ex - 26, ey, 7, 2.5 * k + .5, 0, 0, Math.PI * 2); ctx.ellipse(ex + 26, ey, 7, 2.5 * k + .5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      }
+    }
+
+    // Viñeta que se cierra
+    if (dark > 0) {
+      const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .25, W / 2, H / 2, Math.max(W, H) * .75);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${dark * .7})`);
+      ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ───────── Las frases aparecen al caer junto a ellas ─────────
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
+  }, { threshold: .6 });
+  document.querySelectorAll('.line').forEach((el) => io.observe(el));
+
+  // ───────── Un parpadeo en el botón, de vez en cuando ─────────
+  const dropText = document.getElementById('dropText');
+  if (!reduced) setInterval(() => {
+    dropText.classList.add('on');
+    setTimeout(() => dropText.classList.remove('on'), 140);
+  }, 5200);
+
+  // ───────── La versión publicada (version.json) y la puerta ─────────
+  const $ = (id) => document.getElementById(id);
+  const status = $('status'), drop = $('drop'), gate = $('gate'), codeIn = $('code');
+  const fmtSize = (b) => (b / 1048576).toLocaleString('es', { maximumFractionDigits: 1 }) + ' MB';
+  const fmtDate = (s) => new Date(s).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const norm = (s) => s.normalize('NFC').toUpperCase().replace(/[\s-]/g, '');
+  const STORE = 'saltaocae.codigo';
+
+  let info = null;
+  const ready = fetch('version.json', { cache: 'no-store' })
+    .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+    .then((v) => {
+      info = v;
+      $('version').textContent = v.titulo;
+      $('meta').textContent = [fmtDate(v.fecha), fmtSize(v.bytes), 'Android'].join(' · ');
+    })
+    .catch(() => { $('meta').textContent = 'Todavía no ha caído nada por aquí.'; });
+
+  try { const saved = localStorage.getItem(STORE); if (saved) { codeIn.value = saved; $('remember').checked = true; } } catch {}
+
+  async function deriveKey(code) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(norm(code)), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: unb64(info.kdf.sal), iterations: info.kdf.vueltas, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+
+  // Baja el archivo cifrado enseñando el avance.
+  async function fetchWithProgress(url, total) {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok || !res.body) throw new Error('descarga');
+    const reader = res.body.getReader();
+    const chunks = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      $('barFill').style.width = Math.min(100, (got / (total + 16)) * 100) + '%';
+    }
+    const out = new Uint8Array(got); let o = 0;
+    for (const c of chunks) { out.set(c, o); o += c.length; }
+    return out;
+  }
+
+  let busy = false;
+  gate.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (busy) return;
+    await ready;
+    if (!info) { status.textContent = 'Todavía no hay ninguna versión publicada.'; return; }
+    const code = codeIn.value;
+    if (norm(code).length < 8) { gate.classList.add('wrong'); status.textContent = 'Ese código es demasiado corto.'; setTimeout(() => gate.classList.remove('wrong'), 450); return; }
+
+    busy = true; drop.disabled = true; drop.classList.add('falling');
+    status.textContent = 'Comprobando…';
+    try {
+      const key = await deriveKey(code);
+      // Las notas cifradas dicen si el código es bueno antes de bajar el archivo grande.
+      let notes;
+      try {
+        notes = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(info.notas.iv) }, key, unb64(info.notas.ct)));
+      } catch {
+        gate.classList.add('wrong'); setTimeout(() => gate.classList.remove('wrong'), 450);
+        status.textContent = 'Código incorrecto. Abajo no se entra así.';
+        return;
+      }
+      $('notes').textContent = notes;
+      try { $('remember').checked ? localStorage.setItem(STORE, code) : localStorage.removeItem(STORE); } catch {}
+
+      status.textContent = 'Cayendo…';
+      $('bar').hidden = false;
+      const sealed = await fetchWithProgress(info.archivo + '?v=' + encodeURIComponent(info.fecha), info.bytes);
+      status.textContent = 'Abriendo…';
+      const apk = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(info.iv) }, key, sealed);
+      const url = URL.createObjectURL(new Blob([apk], { type: 'application/vnd.android.package-archive' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'SaltaOCae-prueba.apk';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      status.textContent = 'Listo. Ábrelo desde las notificaciones o desde Descargas.';
+    } catch {
+      status.textContent = 'Algo se ha roto por el camino. Vuelve a intentarlo.';
+    } finally {
+      busy = false; drop.disabled = false; drop.classList.remove('falling');
+    }
+  });
+})();
+</script>
+</body>
+</html>
